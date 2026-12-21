@@ -6,15 +6,31 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
 jobs:
-  deploy:
+  validate:
+    name: Validate site files
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
 
-      - name: Deploy site
+      - name: Verify required pages
         run: |
-          echo "Apache site files are ready for deployment"
-          ls -la
+          for file in index.html about.html; do
+            if [[ ! -f "$file" ]]; then
+              echo "::error file=$file::Required site file is missing"
+              exit 1
+            fi
+          done
+          echo "Required site files are present"
+
+      # Future SSH deployment step: add credentials as GitHub Actions Secrets.
+      # Example names only; this workflow does not read or use them yet:
+      #   APACHE_HOST
+      #   APACHE_USER
+      #   APACHE_SSH_PRIVATE_KEY
+      #   APACHE_SSH_KNOWN_HOSTS
